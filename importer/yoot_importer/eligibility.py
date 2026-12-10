@@ -43,6 +43,8 @@ def dollar_status(result, rule):
 def detail(response, requested, rule=None):
     wrap=response.get('aliexpress_ds_product_get_response',{})
     code=str(wrap.get('rsp_code',''))
+    if code=='482' and wrap.get('rsp_msg')=='SHIP_TO_COUNTRY_PROHIBITED':
+        return {'state':'unavailable','reason':'US_DESTINATION_PROHIBITED','variants':[]}
     if code in ('604','605'):return {'state':'unavailable','reason':'PRODUCT_UNAVAILABLE','variants':[]}
     r=wrap.get('result')
     if code!='200' or not isinstance(r,dict):raise ValueError('DETAIL_SCHEMA')

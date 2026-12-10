@@ -39,7 +39,8 @@ def classify(response):
     for wrap in response.values():
         if not isinstance(wrap,dict):continue
         code=str(wrap.get('rsp_code',''))
-        if code and code not in ('200','604','605'):raise ApiError('API_ERROR',code)
+        prohibited=code=='482' and wrap.get('rsp_msg')=='SHIP_TO_COUNTRY_PROHIBITED'
+        if code and code not in ('200','604','605') and not prohibited:raise ApiError('API_ERROR',code)
     f=(response.get('aliexpress_ds_freight_query_response') or {}).get('result')
     if isinstance(f,dict) and str(f.get('code'))=='508':raise ApiError('THROTTLED','508',30)
     return response

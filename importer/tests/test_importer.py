@@ -110,6 +110,13 @@ class ImporterTests(unittest.TestCase):
         self.assertTrue(store.sent[-1]['active']);self.assertEqual(store.sent[-1]['variants'][0]['stock'],8)
         self.db.execute("update jobs set due_at=0 where kind='detail'");w.step();w.deliver_one(time.time())
         self.assertFalse(store.sent[-1]['active'])
+    def test_explicit_us_prohibition_withdraws_immediately(self):
+        prohibited={'aliexpress_ds_product_get_response':{'rsp_code':482,'rsp_msg':'SHIP_TO_COUNTRY_PROHIBITED'}}
+        self.assertEqual(classify(prohibited),prohibited)
+        self.seed();store=FakeStore();w=Worker(self.db,FakeAPI([response(),quote(),prohibited]),CONFIG,store)
+        w.step();w.step();w.deliver_one(time.time())
+        self.db.execute("update jobs set due_at=0 where kind='detail'");w.step();w.deliver_one(time.time())
+        self.assertFalse(store.sent[-1]['active'])
     def test_expired_unsent_active_replaced_by_withdrawal(self):
         self.seed();store=FakeStore();w=Worker(self.db,FakeAPI([response(),quote()]),CONFIG,store)
         w.step();w.step();self.assertEqual(self.db.execute('select count(*) from outbox').fetchone()[0],1)

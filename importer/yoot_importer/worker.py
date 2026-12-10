@@ -97,7 +97,9 @@ class Worker:
         try:
             response,seconds=self.client.request(method,params)
             parsed=eligibility.detail(response,p['request_id'],self.config.get('dollar_express_rule')) if method==DETAIL else eligibility.freight(response,p['request_id'],job['sku_id'])
-            self.client.record(method,'OK','200',seconds,p['request_id'],job['sku_id'])
+            wrapper=response.get(method.replace('.','_')+'_response',{})
+            code=wrapper.get('rsp_code') if method==DETAIL else (wrapper.get('result') or {}).get('code')
+            self.client.record(method,'OK',str(code),seconds,p['request_id'],job['sku_id'])
         except (ApiError,ValueError) as exc:
             kind=exc.kind if isinstance(exc,ApiError) else 'SCHEMA'
             code=exc.code if isinstance(exc,ApiError) else str(exc)
