@@ -34,6 +34,8 @@ python3 -m yoot_importer --db /data/yoot/catalog.sqlite backup /data/yoot/catalo
 
 The delivered consolidated database already contains the available exports and pending queue; no need to consolidate them again. `run --once` handles one due job and one outbox delivery. Normal `run` continuously services verification and refresh jobs; it is not a timed experiment. Ctrl+C commits completed work and preserves queued work. Source files and output database must be in separate directories.
 
+After an ingestion parser upgrade, `consolidate --reprocess` re-reads original sources while preserving existing identities, historical evidence and jobs. This supports older plain ID arrays, pasted JSON responses and feed sample plans as well as full response archives.
+
 On Windows, with Python installed, the launcher uses the existing checker credentials without asking you to paste a token into a terminal:
 
 ```powershell

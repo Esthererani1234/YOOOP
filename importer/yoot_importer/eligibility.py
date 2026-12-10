@@ -85,7 +85,11 @@ def detail(response, requested, rule=None):
     elif dollar is None:state,reason='quarantine','DOLLAR_EXPRESS_UNKNOWN'
     return {'canonical_id':main,'request_id':requested,'choice':choice,'dollar_express':dollar,
             'state':state,'reason':reason,'name':str(base.get('subject','')),'category':str(base.get('category_id','')),
-            'images':images,'variants':variants}
+            'images':images,'variants':variants,'evidence':{
+                'returned_id':returned,'converter':conv,
+                'choice_properties':[p for p in items((r.get('ae_item_properties') or {}).get('ae_item_property'))
+                                     if str(p.get('attr_name','')).strip().casefold()=='choice'],
+                'dollar_express_contract':rule}}
 
 def freight(response,requested=None,sku_id=None):
     r=(response.get('aliexpress_ds_freight_query_response') or {}).get('result')

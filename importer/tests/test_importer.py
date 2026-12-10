@@ -54,6 +54,12 @@ class ImporterTests(unittest.TestCase):
     def test_damaged_lines_reported_not_silently_accepted(self):
         ids,_,_,_,errors=parse_member('products.jsonl',(json.dumps({'product_id':ALIAS})+'\n{bad').encode())
         self.assertEqual(ids,{ALIAS});self.assertEqual(errors,1)
+    def test_legacy_id_arrays_and_pasted_responses(self):
+        self.assertEqual(parse_member('pending-product-ids.json',json.dumps([ALIAS]).encode())[0],{ALIAS})
+        self.assertEqual(parse_member('sample-plan.json',json.dumps({'missing':[ALIAS]}).encode())[0],{ALIAS})
+        self.assertEqual(parse_member('sample-plan.json',json.dumps([{'feed':'pool','id':ALIAS}]).encode())[0],{ALIAS})
+        data=('Response: '+json.dumps({'product_id':ALIAS,'access_token':'secret','expires':1796419555000})).encode()
+        self.assertEqual(parse_member('Pasted text.txt',data)[0],{ALIAS})
     def test_secrets_and_fixture_ids_excluded(self):
         self.assertEqual(parse_member('credentials.json',json.dumps({'product_id':ALIAS}).encode())[0],set())
         self.assertEqual(parse_member('tests/fixture.json',json.dumps({'product_id':ALIAS}).encode())[0],set())

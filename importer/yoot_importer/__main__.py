@@ -31,6 +31,7 @@ def main():
     ap.add_argument('--db',required=True,type=Path)
     sub=ap.add_subparsers(dest='command',required=True)
     i=sub.add_parser('consolidate');i.add_argument('sources',nargs='+',type=Path)
+    i.add_argument('--reprocess',action='store_true',help='Re-read saved sources after a parser upgrade without deleting state')
     sub.add_parser('status')
     b=sub.add_parser('backup');b.add_argument('destination',type=Path)
     r=sub.add_parser('run');r.add_argument('--config',required=True,type=Path);r.add_argument('--credentials',type=Path)
@@ -43,7 +44,7 @@ def main():
                 paths=[]
                 for p in args.sources:paths.extend(sorted(p.rglob('*')) if p.is_dir() else [p])
                 if args.db.resolve() in [p.resolve() for p in paths]:raise ValueError('Database must be outside source directory')
-                ingest(db,paths);canonicalize(db);seed_jobs(db)
+                ingest(db,paths,reprocess=args.reprocess);canonicalize(db);seed_jobs(db)
                 print(json.dumps(stats(db),indent=2))
             elif args.command=='status':print(json.dumps({**stats(db),'api_blocked':meta(db,'api_blocked')},indent=2))
             elif args.command=='backup':

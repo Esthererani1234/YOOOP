@@ -45,7 +45,7 @@ def walk(obj, ids, edges, history):
         if key in ('url','product_detail_url','product_url') and isinstance(value, str):
             ids.update(URL_ID.findall(value))
     # Generic id is accepted only on product-shaped objects, never on jobs/stores/SKUs.
-    if any(k in obj for k in ('canonical_id','product_title','title','detail_file')) and not any(k in obj for k in ('sku_price','sku_property_id')):
+    if any(k in obj for k in ('canonical_id','product_title','title','detail_file','feed')) and not any(k in obj for k in ('sku_price','sku_property_id')):
         p = product_id(obj.get('id'))
         if p: ids.add(p)
     conv = obj.get('product_id_converter_result')
@@ -106,8 +106,23 @@ def parse_member(name, data):
                 try: walk(json.loads(line),ids,edges,hist)
                 except ValueError: errors+=1
         else:
-            try: walk(json.loads(raw),ids,edges,hist)
+            try:
+                obj=json.loads(raw);walk(obj,ids,edges,hist)
+                if SAFE_ID_FILE.search(base) or base.startswith('sample-plan'):
+                    def collect_lists(value):
+                        if isinstance(value,list):
+                            for v in value:
+                                p=product_id(v)
+                                if p:ids.add(p)
+                                else:collect_lists(v)
+                        elif isinstance(value,dict):
+                            for v in value.values():collect_lists(v)
+                    collect_lists(obj)
             except ValueError: errors+=1
+    elif suffix=='.txt' and base.lower().startswith('pasted'):
+        raw=decode(data)
+        ids.update(re.findall(r'"(?:product_id|productId|requested_id|main_product_id)"\s*:\s*"?([0-9]{8,22})(?![0-9])',raw))
+        ids.update(URL_ID.findall(raw))
     elif suffix == '.txt' and SAFE_ID_FILE.search(base):
         for line in decode(data).splitlines():
             p=product_id(line)
@@ -118,23 +133,25 @@ def parse_member(name, data):
     else: return ids,edges,hist,'inventory-only',0
     return ids,edges,hist,suffix,errors
 
-def ingest(db, paths, progress=print):
+def ingest(db, paths, progress=print, reprocess=False):
     for path in paths:
         path=Path(path)
         if not path.is_file(): continue
         with path.open('rb') as handle:digest=hashlib.file_digest(handle,'sha256').hexdigest()
         row=db.execute('SELECT id FROM artifacts WHERE path=? AND sha256=?',(str(path),digest)).fetchone()
-        if row: continue
+        if row and not reprocess: continue
         with transaction(db):
-            source=db.execute('INSERT INTO artifacts(path,sha256,bytes,imported_at) VALUES(?,?,?,?)',
+            source=row[0] if row else db.execute('INSERT INTO artifacts(path,sha256,bytes,imported_at) VALUES(?,?,?,?)',
                               (str(path),digest,path.stat().st_size,time.time())).lastrowid
             def consume(name,data):
                 sha=hashlib.sha256(data).hexdigest()
-                if db.execute('SELECT 1 FROM members WHERE digest=?',(sha,)).fetchone():return
+                if not reprocess and db.execute('SELECT 1 FROM members WHERE digest=? AND ids>0',(sha,)).fetchone():return
                 try: ids,edges,hist,fmt,errors=parse_member(name,data)
                 except (UnicodeError,ValueError,TypeError,RecursionError) as exc:
                     ids,edges,hist,fmt,errors=set(),set(),[],'parse-error',1
-                db.execute('INSERT INTO members VALUES(?,?,?,?,?,?)',(sha,source,name,fmt,len(ids),errors))
+                db.execute('''INSERT INTO members VALUES(?,?,?,?,?,?) ON CONFLICT(digest) DO UPDATE
+                  SET format=excluded.format,ids=max(members.ids,excluded.ids),errors=excluded.errors''',
+                  (sha,source,name,fmt,len(ids),errors))
                 if errors: db.execute('INSERT OR IGNORE INTO ingest_errors VALUES(?,?,?)',(source,name,'PARSE_ERROR_OR_DAMAGED_LINE'))
                 db.executemany('INSERT OR IGNORE INTO identities VALUES(?,?,?)',((i,i,source) for i in ids))
                 db.executemany('INSERT OR IGNORE INTO alias_edges VALUES(?,?,?,?)',((a,b,c,source) for a,b,c in edges))
