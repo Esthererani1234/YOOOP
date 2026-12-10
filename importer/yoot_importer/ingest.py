@@ -14,7 +14,7 @@ ID_KEYS = {'product_id','productId','item_id','itemId','requested_id','requested
            'returned_id','main_id','main_product_id','canonical_id'}
 ID_LISTS = {'ids','new_ids','itemIds','product_ids','candidate_ids','known_ids','confirmed_ids',
             'all_ids','seen_ids','unique_ids','new_candidate_ids'}
-SAFE_ID_FILE = re.compile(r'(candidate|confirmed|choice|product|known|verified|unverified|discovered|all).*?(ids|urls)|baseline-known-aliases|unverified-candidates', re.I)
+SAFE_ID_FILE = re.compile(r'(catalog|candidate|confirmed|choice|product|known|verified|unverified|discovered|all).*?(ids|urls)|baseline-known-aliases|unverified-candidates', re.I)
 SECRET_FILE = re.compile(r'credential|authorization|token|\.env', re.I)
 URL_ID = re.compile(r'https?://(?:[a-z0-9-]+\.)?aliexpress\.[a-z.]+/item/(\d+)\.html', re.I)
 

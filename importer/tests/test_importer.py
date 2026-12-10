@@ -55,6 +55,7 @@ class ImporterTests(unittest.TestCase):
         ids,_,_,_,errors=parse_member('products.jsonl',(json.dumps({'product_id':ALIAS})+'\n{bad').encode())
         self.assertEqual(ids,{ALIAS});self.assertEqual(errors,1)
     def test_legacy_id_arrays_and_pasted_responses(self):
+        self.assertEqual(parse_member('catalog-ids-confirmed-at-check-time.txt',ALIAS.encode())[0],{ALIAS})
         self.assertEqual(parse_member('pending-product-ids.json',json.dumps([ALIAS]).encode())[0],{ALIAS})
         self.assertEqual(parse_member('sample-plan.json',json.dumps({'missing':[ALIAS]}).encode())[0],{ALIAS})
         self.assertEqual(parse_member('sample-plan.json',json.dumps([{'feed':'pool','id':ALIAS}]).encode())[0],{ALIAS})
