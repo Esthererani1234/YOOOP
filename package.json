@@ -4,6 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "npx serve .",
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "test:catalog": "node tests/catalog-sql.mjs && node tests/catalog-api.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
   }
 }

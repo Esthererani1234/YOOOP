@@ -21,3 +21,10 @@ Open **Settings → Pages**, choose **Deploy from a branch**, select **main** an
 ## Current status
 
 This is a working storefront prototype. Real payments, customer accounts, supplier imports, live inventory, order placement, and admin controls require secure backend services and API credentials.
+# Catalog importer
+
+The verified AliExpress importer, deployment instructions and acceptance tests are in
+[importer/README.md](importer/README.md). It consumes saved IDs, synchronizes eligible
+products and variants to Supabase, and quarantines unresolved eligibility. The new
+verified catalog is served at `/catalog.html`. Live activation requires the documented
+API field contract, current credentials and the YOOT database configuration.

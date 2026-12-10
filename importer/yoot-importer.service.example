@@ -1,0 +1,22 @@
+[Unit]
+Description=YOOT catalog verification and synchronization
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yoot
+WorkingDirectory=/opt/yoot/importer
+Environment=PYTHONPATH=/opt/yoot/importer
+EnvironmentFile=/etc/yoot/importer.env
+ExecStart=/usr/bin/python3 -m yoot_importer --db /var/lib/yoot/catalog.sqlite run --config /etc/yoot/config.json
+Restart=on-failure
+RestartSec=30
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/yoot
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
