@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+credentials*.json
+*token*.json
+*Authorization*.json
+*.sqlite*
+*.db
+*.lock
+__pycache__/
+*.pyc
+importer/config.local.json
+data/
+raw/

@@ -1,0 +1,14 @@
+{
+  "publish": false,
+  "minimum_interval_seconds": 1.1,
+  "verification_ttl_seconds": 21600,
+  "refresh_seconds": 10800,
+  "verify_shipping_while_dollar_express_unknown": false,
+  "dollar_express_rule": null,
+  "pricing": {
+    "approved": false,
+    "markup": "0.30",
+    "payment_fee_rate": "0.03",
+    "fixed_cost": "0.30"
+  }
+}
